@@ -2,7 +2,7 @@
 
 **Minecraft Forge 1.20.1 的 AI 建筑施工协作模组：先复用现成方块；确需新材质时优先标准形态；只有标准形态表达不了，才创造任意体素形状与可编程交互。**
 
-> 当前阶段：**v0.2.0 原型**。服务端、协议、构建和真实 Forge 1.20.1 GPU 小场景端到端链路已验证；尚非完整 PBR 引擎或大规模性能成品。内部技术命名空间保留 `aidstudio`（包名、方块注册名、命令、网络通道），对外产品名为 **HiBlock**，以兼容已完成的测试和存档。
+> 当前阶段：**v0.2.1 原型**。服务端、协议、构建和真实 Forge 1.20.1 GPU 小场景端到端链路已验证；尚非完整 PBR 引擎或大规模性能成品。内部技术命名空间保留 `aidstudio`（包名、方块注册名、命令、网络通道），对外产品名为 **HiBlock**，以兼容已完成的测试和存档。0.2.1 将创造物品栏与页事件限制在物理客户端注册，避免专用服务端与 MTR 附属模组同开时触发第三方创造页空指针；已在主版本 HZYMTR 启动通过。
 
 ![HiBlock 真实客户端：高清整砖、半砖、楼梯与多格拱窗](docs/assets/hiblock-hd-forms.png)
 
@@ -55,8 +55,8 @@ AI 施工的常规流程应该是：
 ### 安装
 
 - 需要 **Minecraft 1.20.1、Forge 47.4.15、Java 17**。
-- 把同一个 `HiBlock-0.2.0.jar` 放进**客户端和服务端** `mods/`。客户端缺少模组时不支持动态几何/贴图/屏幕。
-- [预构建 HiBlock-0.2.0.jar](dist/HiBlock-0.2.0.jar)：500,692 字节，460 条目，SHA-256 `9356B00C7CC8750E7BF742041ECADA69696B6C9323001E3DCC43E8382F5EE6D1`。技术 modId 为 `aidstudio`。本版含独立 **HiBlock 创意方块**标签页、**动态物品图标与第一人称手持模型**（跟随当前材质16×16 albedo及revision更新；HD数组暂只用于世界方块），以及**材质槽自动扩容**（默认16个激活槽；未设计槽位少于10时持久排队，下次世界重启自动+16，最高64；64×3个方块/物品预先注册、未激活槽隐藏）。主通道协议升级为 `"2"`，客户端与服务端需同时使用本jar。
+- 把同一个 `HiBlock-0.2.1.jar` 放进**客户端和服务端** `mods/`，并移除同modId旧版。客户端缺少模组时不支持动态几何/贴图/屏幕。
+- [预构建 HiBlock-0.2.1.jar](dist/HiBlock-0.2.1.jar)：500,805 字节，460 条目，SHA-256 `56C0D9DA4B1A07BCFD98D7A121EB5C744DCDF5643E4AA911B85F9D78707C5286`。技术 modId 为 `aidstudio`。本版含独立 **HiBlock 创意方块**标签页、**动态物品图标与第一人称手持模型**（跟随当前材质16×16 albedo及revision更新；HD数组暂只用于世界方块），以及**材质槽自动扩容**（默认16个激活槽；未设计槽位少于10时持久排队，下次世界重启自动+16，最高64；64×3个方块/物品预先注册、未激活槽隐藏）。主通道协议为 `"2"`，客户端与服务端需同时使用本jar。
 - 当前只在隔离测试世界验证，未写入任何联机生产存档。请先备份；方块快照不包含 MTR 线路数据库等模组持久化数据。
 
 ### AI 设计流程（推荐）
@@ -139,7 +139,7 @@ $env:JAVA_HOME = '<JDK 17>'
 .\gradlew.bat build --console=plain
 ```
 
-产物在 `build/libs/HiBlock-0.2.0.jar`。若工作区路径含中文导致旧版重混淆器找不到映射文件，可把 Gradle `buildDirectory` 指向纯ASCII目录，或在CI/Linux上构建。测试与离线工具：
+产物在 `build/libs/HiBlock-0.2.1.jar`。若工作区路径含中文导致旧版重混淆器找不到映射文件，可把 Gradle `buildDirectory` 指向纯ASCII目录，或在CI/Linux上构建。测试与离线工具：
 
 ```powershell
 cd tools; npm test
@@ -152,4 +152,4 @@ cd ..; node --test verify/test/fixture.test.mjs
 
 ---
 
-HiBlock v0.2.0 prototype · 内部命名 `aidstudio` · Minecraft 1.20.1 / Forge 47.4.15 / Java 17
+HiBlock v0.2.1 prototype · 内部命名 `aidstudio` · Minecraft 1.20.1 / Forge 47.x / Java 17+

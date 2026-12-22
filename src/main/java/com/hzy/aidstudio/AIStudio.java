@@ -32,7 +32,9 @@ import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -135,8 +137,10 @@ public final class AIStudio {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
-        CREATIVE_TABS.register(modBus);
-        modBus.addListener(this::onBuildCreativeTab);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            CREATIVE_TABS.register(modBus);
+            modBus.addListener(this::onBuildCreativeTab);
+        }
         MinecraftForge.EVENT_BUS.register(this);
         Net.register();
         HdNet.register();
