@@ -9,6 +9,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -119,11 +120,20 @@ public final class AIStudio {
     public static final RegistryObject<CreativeModeTab> HIBLOCK_TAB = CREATIVE_TABS.register("hiblock", () ->
             CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.hiblock"))
-                    .icon(() -> new ItemStack(STANDARD_FULL.get(0).get()))
+                    .icon(() -> {
+                        int active = Math.min(DesignRuntime.clientActiveCapacity(), MAX_MATERIAL_SLOTS);
+                        for (int slot = 0; slot < active; slot++) {
+                            if (DesignRuntime.clientDesign("material_" + slot) != null) {
+                                return new ItemStack(STANDARD_FULL.get(slot).get());
+                            }
+                        }
+                        return new ItemStack(Items.BOOK);
+                    })
                     .displayItems((parameters, output) -> {
                         int active = Math.min(DesignRuntime.clientActiveCapacity(), MAX_MATERIAL_SLOTS);
                         int variants = STANDARD_VARIANTS.size();
                         for (int slot = 0; slot < active; slot++) {
+                            if (DesignRuntime.clientDesign("material_" + slot) == null) continue;
                             for (int variant = 0; variant < variants; variant++) {
                                 output.accept(STANDARD_ITEMS.get(slot * variants + variant).get());
                             }
@@ -159,14 +169,14 @@ public final class AIStudio {
     }
 
     /**
-     * Removes pre-registered but not-yet-active slot items from every creative tab (including vanilla search).
-     * The custom HIBLOCK tab generator also filters by the synced capacity.
+     * Removes inactive and undesigned slot items from every creative tab (including vanilla search).
+     * The custom HIBLOCK tab generator also applies the same filter.
      */
     private void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
         int active = Math.max(0, Math.min(DesignRuntime.clientActiveCapacity(), MAX_MATERIAL_SLOTS));
-        if (active >= MAX_MATERIAL_SLOTS) return;
         int variants = STANDARD_VARIANTS.size();
-        for (int slot = active; slot < MAX_MATERIAL_SLOTS; slot++) {
+        for (int slot = 0; slot < MAX_MATERIAL_SLOTS; slot++) {
+            if (slot < active && DesignRuntime.clientDesign("material_" + slot) != null) continue;
             for (int variant = 0; variant < variants; variant++) {
                 event.getEntries().remove(new ItemStack(STANDARD_ITEMS.get(slot * variants + variant).get()));
             }

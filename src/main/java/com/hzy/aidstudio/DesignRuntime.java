@@ -89,11 +89,7 @@ public final class DesignRuntime {
         clientActiveCapacity = capacity;
         if (previous != capacity) {
             CLIENT_EPOCH.incrementAndGet();
-            try {
-                capacityChangeHook.run();
-            } catch (RuntimeException error) {
-                AIStudio.LOGGER.warn("客户端材质槽容量同步后刷新创造页失败：{}", error.getMessage());
-            }
+            refreshCreativeTabs();
         }
         return true;
     }
@@ -110,16 +106,29 @@ public final class DesignRuntime {
         }
         CLIENT_CACHE.put(def.id, def);
         CLIENT_EPOCH.incrementAndGet();
+        refreshCreativeTabs();
     }
 
     public static void removeDesignFromServer(String id) {
-        if (id != null && CLIENT_CACHE.remove(id) != null) CLIENT_EPOCH.incrementAndGet();
+        if (id != null && CLIENT_CACHE.remove(id) != null) {
+            CLIENT_EPOCH.incrementAndGet();
+            refreshCreativeTabs();
+        }
     }
 
     public static void clearClientDesignsFromServer() {
         CLIENT_CACHE.clear();
         clientActiveCapacity = MaterialSlotPolicy.DEFAULT_ACTIVE_CAPACITY;
         CLIENT_EPOCH.incrementAndGet();
+        refreshCreativeTabs();
+    }
+
+    private static void refreshCreativeTabs() {
+        try {
+            capacityChangeHook.run();
+        } catch (RuntimeException error) {
+            AIStudio.LOGGER.warn("客户端材质或容量同步后刷新创造页失败：{}", error.getMessage());
+        }
     }
 
     static void publishSnapshot(DesignSavedData data) {
