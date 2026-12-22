@@ -1,0 +1,23 @@
+{
+  "schema": "aidstudio.plan/1",
+  "route": "reuse_vanilla",
+  "title": "湖岸仓库墙裙：直接复用现有石砖三态",
+  "requirement": "低饱和灰蓝墙裙，配整砖墙身、半砖压顶和楼梯收边；三种形态都要能直接放置并保留标准碰撞。",
+  "vanilla": [
+    {
+      "block": "minecraft:deepslate_tiles",
+      "role": "整砖墙身与柱脚"
+    },
+    {
+      "block": "minecraft:deepslate_tile_slab",
+      "role": "半砖压顶与腰线"
+    },
+    {
+      "block": "minecraft:deepslate_tile_stairs",
+      "role": "楼梯基座收边与转角过渡"
+    }
+  ],
+  "why": "整合包已有深板岩瓦系列的整砖、半砖、楼梯，颜色接近目标低饱和灰蓝，三种形态齐全，可直接放置，不需要新增材质槽或自定义几何。",
+  "next": "交给现有施工流程并做现场勘察/预览；不要为这套墙裙调用 /aidstudio define。",
+  "note": "这是教学用的设计决策记录，不是 /aidstudio define 的输入。"
+}

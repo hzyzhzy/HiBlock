@@ -1,0 +1,404 @@
+{
+  "schema": "aidstudio.program/1",
+  "id": "computer_terminal",
+  "why": "已检查原版按钮、拉杆等标准方块：它们只能提供固定的开关交互，不能在同一方块上保存红石状态、定时刷新并驱动终端面板，因此采用声明式交互程序；当前客户端 GUI 运行时仍在规划。",
+  "vars": {
+    "power": 0,
+    "powered": "offline",
+    "ticks": 0,
+    "ping": 0,
+    "status": "booting",
+    "heartbeat_token": 0,
+    "refresh_token": 0,
+    "last_ui_action": "",
+    "boots": 0
+  },
+  "handlers": [
+    {
+      "on": "use",
+      "do": [
+        [
+          "load",
+          "boots"
+        ],
+        [
+          "const",
+          1
+        ],
+        [
+          "add"
+        ],
+        [
+          "store",
+          "boots"
+        ],
+        [
+          "const",
+          "terminal online"
+        ],
+        [
+          "store",
+          "status"
+        ],
+        [
+          "cancel_all"
+        ],
+        [
+          "schedule",
+          20,
+          "heartbeat"
+        ],
+        [
+          "store",
+          "heartbeat_token"
+        ],
+        [
+          "const",
+          "main"
+        ],
+        [
+          "act",
+          "open_ui",
+          1
+        ],
+        [
+          "act",
+          "refresh_ui",
+          0
+        ]
+      ]
+    },
+    {
+      "on": "redstone",
+      "do": [
+        [
+          "event",
+          "value"
+        ],
+        [
+          "to_int"
+        ],
+        [
+          "store",
+          "power"
+        ],
+        [
+          "load",
+          "power"
+        ],
+        [
+          "const",
+          8
+        ],
+        [
+          "ge"
+        ],
+        [
+          "jz",
+          12
+        ],
+        [
+          "const",
+          "online"
+        ],
+        [
+          "store",
+          "powered"
+        ],
+        [
+          "const",
+          "relay online"
+        ],
+        [
+          "store",
+          "status"
+        ],
+        [
+          "jmp",
+          16
+        ],
+        [
+          "const",
+          "offline"
+        ],
+        [
+          "store",
+          "powered"
+        ],
+        [
+          "const",
+          "relay offline"
+        ],
+        [
+          "store",
+          "status"
+        ],
+        [
+          "schedule",
+          10,
+          "ui_refresh"
+        ],
+        [
+          "store",
+          "refresh_token"
+        ],
+        [
+          "act",
+          "refresh_ui",
+          0
+        ]
+      ]
+    },
+    {
+      "on": "timer",
+      "do": [
+        [
+          "event",
+          "tag"
+        ],
+        [
+          "const",
+          "heartbeat"
+        ],
+        [
+          "eq"
+        ],
+        [
+          "jz",
+          12
+        ],
+        [
+          "load",
+          "ticks"
+        ],
+        [
+          "const",
+          1
+        ],
+        [
+          "add"
+        ],
+        [
+          "store",
+          "ticks"
+        ],
+        [
+          "schedule",
+          20,
+          "heartbeat"
+        ],
+        [
+          "store",
+          "heartbeat_token"
+        ],
+        [
+          "act",
+          "refresh_ui",
+          0
+        ],
+        [
+          "halt"
+        ],
+        [
+          "act",
+          "refresh_ui",
+          0
+        ]
+      ]
+    },
+    {
+      "on": "ui",
+      "do": [
+        [
+          "event",
+          "action"
+        ],
+        [
+          "store",
+          "last_ui_action"
+        ],
+        [
+          "event",
+          "action"
+        ],
+        [
+          "const",
+          "ping"
+        ],
+        [
+          "eq"
+        ],
+        [
+          "jz",
+          10
+        ],
+        [
+          "load",
+          "ping"
+        ],
+        [
+          "const",
+          1
+        ],
+        [
+          "add"
+        ],
+        [
+          "store",
+          "ping"
+        ],
+        [
+          "event",
+          "action"
+        ],
+        [
+          "const",
+          "set_status"
+        ],
+        [
+          "eq"
+        ],
+        [
+          "jz",
+          16
+        ],
+        [
+          "event",
+          "value"
+        ],
+        [
+          "store",
+          "status"
+        ],
+        [
+          "act",
+          "refresh_ui",
+          0
+        ]
+      ]
+    }
+  ],
+  "screens": {
+    "main": {
+      "title": "街角终端 TERM-01",
+      "width": 320,
+      "height": 180,
+      "controls": [
+        {
+          "id": "status",
+          "type": "label",
+          "text": "状态",
+          "bind": "status",
+          "x": 8,
+          "y": 8,
+          "w": 150,
+          "h": 16
+        },
+        {
+          "id": "power_label",
+          "type": "label",
+          "text": "红石",
+          "bind": "power",
+          "x": 8,
+          "y": 28,
+          "w": 80,
+          "h": 16
+        },
+        {
+          "id": "powered_label",
+          "type": "label",
+          "text": "联机",
+          "bind": "powered",
+          "x": 96,
+          "y": 28,
+          "w": 100,
+          "h": 16
+        },
+        {
+          "id": "ticks_label",
+          "type": "label",
+          "text": "心跳 tick",
+          "bind": "ticks",
+          "x": 8,
+          "y": 48,
+          "w": 100,
+          "h": 16
+        },
+        {
+          "id": "ping_label",
+          "type": "label",
+          "text": "PING",
+          "bind": "ping",
+          "x": 8,
+          "y": 68,
+          "w": 100,
+          "h": 16
+        },
+        {
+          "id": "ping_btn",
+          "type": "button",
+          "text": "PING",
+          "action": "ping",
+          "x": 8,
+          "y": 96,
+          "w": 60,
+          "h": 20
+        },
+        {
+          "id": "status_input",
+          "type": "input",
+          "text": "状态输入",
+          "action": "set_status",
+          "x": 76,
+          "y": 96,
+          "w": 150,
+          "h": 20
+        },
+        {
+          "id": "last_action",
+          "type": "label",
+          "text": "最近操作",
+          "bind": "last_ui_action",
+          "x": 8,
+          "y": 124,
+          "w": 160,
+          "h": 16
+        },
+        {
+          "id": "boots_label",
+          "type": "label",
+          "text": "启动次数",
+          "bind": "boots",
+          "x": 176,
+          "y": 124,
+          "w": 100,
+          "h": 16
+        },
+        {
+          "id": "led",
+          "type": "panel",
+          "bind": "powered",
+          "x": 296,
+          "y": 8,
+          "w": 16,
+          "h": 16,
+          "animation": "pulse"
+        }
+      ],
+      "animations": [
+        {
+          "id": "scanline",
+          "type": "scanline",
+          "target": "screen",
+          "duration": 40
+        },
+        {
+          "id": "led_pulse",
+          "type": "pulse",
+          "target": "led",
+          "duration": 20
+        }
+      ]
+    }
+  }
+}

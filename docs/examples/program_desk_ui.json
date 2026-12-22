@@ -1,0 +1,83 @@
+{
+  "schema": "aidstudio.program/1",
+  "id": "desk_ui",
+  "why": "演示声明式界面运行时：只读数据绑定、状态计数、切页、局部开合、时间函数动画与安全输入",
+  "vars": {
+    "count": 0
+  },
+  "handlers": [
+    {
+      "on": "use",
+      "do": [
+        ["const", "main"],
+        ["act", "open_ui", 1]
+      ]
+    },
+    {
+      "on": "ui",
+      "do": [
+        ["event", "control"], ["const", "inc"], ["eq"], ["jz", 8],
+        ["load", "count"], ["const", 1], ["add"], ["store", "count"],
+        ["event", "control"], ["const", "reset"], ["eq"], ["jz", 14],
+        ["const", 0], ["store", "count"],
+        ["halt"]
+      ]
+    }
+  ],
+  "screens": {
+    "main": {
+      "title": "AI 控制台",
+      "w": 300,
+      "h": 180,
+      "theme": {
+        "bg": "#F0141820",
+        "panel": "#FF1D2433",
+        "accent": "#FF58A6FF",
+        "border": "#FF33415C",
+        "text": "#FFE8EEF7",
+        "muted": "#FF8E9BAE",
+        "ok": "#FF3DDC97",
+        "danger": "#FFFF6B6B"
+      },
+      "vars": {
+        "fold": "1",
+        "play": "1",
+        "picked": "",
+        "note": ""
+      },
+      "pages": [
+        {"id": "main", "title": "状态"},
+        {"id": "demo", "title": "控件"}
+      ],
+      "controls": [
+        {"id": "sub", "type": "label", "text": "程序 {ui.program} · r{ui.revision}", "x": 10, "y": 34, "w": 180, "h": 10, "color": "#FF8E9BAE"},
+        {"id": "hp", "type": "progress", "text": "生命", "bind": "player.hp", "min": 0, "max": 20, "x": 10, "y": 50, "w": 130, "h": 14},
+        {"id": "food", "type": "progress", "text": "饥饿", "bind": "player.hunger", "min": 0, "max": 20, "x": 146, "y": 50, "w": 130, "h": 14, "color": "#FFFFB454"},
+        {"id": "pos", "type": "label", "text": "坐标 {player.x}, {player.y}, {player.z} · {world.dimension}", "x": 10, "y": 70, "w": 280, "h": 10},
+        {"id": "env", "type": "label", "text": "世界时间 {world.time} · 雨 {world.rain}% · 雷 {world.thunder}%", "x": 10, "y": 82, "w": 280, "h": 10, "color": "#FF8E9BAE"},
+        {"id": "cnt", "type": "label", "text": "计数", "bind": "count", "x": 10, "y": 100, "w": 56, "h": 12, "color": "#FF58A6FF"},
+        {"id": "inc", "type": "button", "text": "+1", "action": "inc", "x": 72, "y": 96, "w": 40, "h": 16},
+        {"id": "reset", "type": "button", "text": "清零", "action": "reset", "x": 117, "y": 96, "w": 44, "h": 16},
+        {"id": "fold", "type": "button", "text": "开合详情", "action": "ui:toggle:fold", "x": 166, "y": 96, "w": 64, "h": 16},
+        {"id": "anim", "type": "button", "text": "动效", "action": "ui:toggle:play", "x": 235, "y": 96, "w": 48, "h": 16},
+        {"id": "detail", "type": "panel", "text": "折叠面板：local.fold 为真时可见", "visible": "local.fold", "x": 10, "y": 120, "w": 200, "h": 24},
+        {"id": "close", "type": "button", "text": "关闭", "action": "ui:close", "x": 244, "y": 154, "w": 46, "h": 16},
+
+        {"id": "note", "type": "input", "placeholder": "给程序留一句话", "action": "ui:set:note", "maxlen": 24, "x": 10, "y": 34, "w": 150, "h": 16, "page": "demo"},
+        {"id": "note_view", "type": "label", "text": "输入：{local.note}", "x": 166, "y": 37, "w": 124, "h": 10, "page": "demo"},
+        {"id": "lst", "type": "list", "items": ["红石", "活塞", "石英", "海晶灯", "萤石"], "action": "ui:set:picked", "x": 10, "y": 58, "w": 84, "h": 46, "page": "demo"},
+        {"id": "picked", "type": "label", "text": "已选：{local.picked}", "x": 100, "y": 58, "w": 100, "h": 10, "page": "demo"},
+        {"id": "chart", "type": "chart", "chart": "bar", "series": [4, 9, 6, 12, 8, 14, 5], "min": 0, "max": 16, "x": 10, "y": 112, "w": 150, "h": 50, "page": "demo"},
+        {"id": "logo", "type": "image", "image": "minecraft:textures/block/diamond_block.png", "x": 172, "y": 66, "w": 24, "h": 24, "page": "demo"},
+        {"id": "hd", "type": "image", "image": "hd:material_0", "nine": [0.25, 0.25, 0.25, 0.25], "x": 204, "y": 62, "w": 84, "h": 44, "page": "demo"},
+        {"id": "hint", "type": "label", "text": "t8 HD 通道占位/独立纹理数组，不进入默认图集", "x": 172, "y": 114, "w": 120, "h": 10, "page": "demo", "color": "#FF8E9BAE"},
+        {"id": "close2", "type": "button", "text": "关闭", "action": "ui:close", "x": 244, "y": 154, "w": 46, "h": 16, "page": "demo"}
+      ],
+      "animations": [
+        {"type": "pulse", "target": "cnt", "duration": 20, "when": "local.play"},
+        {"type": "fade", "target": "detail", "duration": 8, "from": 0.2, "to": 1, "easing": "inout"},
+        {"type": "typewriter", "target": "hint", "duration": 30}
+      ]
+    }
+  }
+}

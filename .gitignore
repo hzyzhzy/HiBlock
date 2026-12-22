@@ -1,0 +1,18 @@
+# Gradle / Java
+build/
+.gradle/
+*.class
+hs_err_pid*.log
+replay_pid*.log
+
+# Local Forge runs and verification worlds/logs
+run/
+run-data/
+logs/
+.mcdev/
+verify/out/
+aidstudio-forge/
+
+# Generated archives are rebuilt locally; the tested runner jar stays under dist/.
+dist/*.zip
+*.log

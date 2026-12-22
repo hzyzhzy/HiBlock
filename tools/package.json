@@ -1,0 +1,15 @@
+{
+  "name": "aidstudio-design-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AidStudio 离线设计 JSON 构造器、砖纹生成与蓝图编译工具",
+  "scripts": {
+    "build-examples": "node build-examples.mjs",
+    "check-examples": "node build-examples.mjs --check",
+    "build-presets": "node presets/build-presets.mjs",
+    "check-presets": "node presets/build-presets.mjs --check",
+    "hd-source": "node aidstudio-hd.mjs generate",
+    "test": "node --test test/png-textures.test.mjs test/design.test.mjs test/examples.test.mjs test/preview.test.mjs test/cli.test.mjs test/programs.test.mjs test/hd-source.test.mjs"
+  }
+}
