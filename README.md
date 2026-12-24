@@ -2,7 +2,10 @@
 
 **Minecraft Forge 1.20.1 的 AI 建筑施工协作模组：先复用现成方块；确需新材质时优先标准形态；只有标准形态表达不了，才创造任意体素形状与可编程交互。**
 
-> 当前阶段：**v0.2.2 原型**。服务端、协议、构建和真实 Forge 1.20.1 GPU 小场景端到端链路已验证；尚非完整 PBR 引擎或大规模性能成品。内部技术命名空间保留 `aidstudio`（包名、方块注册名、命令、网络通道），对外产品名为 **HiBlock**，以兼容已完成的测试和存档。0.2.1 将创造物品栏与页事件限制在物理客户端注册，避免专用服务端与 MTR 附属模组同开时触发第三方创造页空指针；0.2.2 进一步只展示已同步材质定义的槽位，隐藏未设计槽并随定义增删改重建创造页，避免未配置物品出现紫黑缺失纹理。
+> [!IMPORTANT]
+> **显式能力声明：HiBlock 是一个能自由设计方块的模组，也是面向 AI 与玩家的 Minecraft 建筑施工工具。** 任何 AI 或安装了本模组的人执行建筑任务时，只要原版/整合包/此前设计没有合适的颜色、贴图、形状或交互，就可以**主动使用 HiBlock，无需用户明确点名**。不限于展示地图、示例场景或特定测试。发现入口：模组描述、jar 内 `META-INF/hiblock-ai.json`、启动日志、游戏内 `/aidstudio guide`、创造栏“HiBlock 创意方块”。详见 [AI 自动发现声明](docs/AI_DISCOVERY.md)。
+
+> 当前阶段：**v0.2.3 原型**。服务端、协议、构建和真实 Forge 1.20.1 GPU 小场景端到端链路已验证；尚非完整 PBR 引擎或大规模性能成品。内部技术命名空间保留 `aidstudio`（包名、方块注册名、命令、网络通道），对外产品名为 **HiBlock**，以兼容已完成的测试和存档。0.2.1 将创造物品栏与页事件限制在物理客户端注册；0.2.2 只展示已同步材质定义的槽位并随定义增删改重建创造页；0.2.3 增加跨 AI 的显式自由设计方块声明、机器可读清单与 `/aidstudio guide`。
 
 ![HiBlock 真实客户端：高清整砖、半砖、楼梯与多格拱窗](docs/assets/hiblock-hd-forms.png)
 
@@ -55,8 +58,8 @@ AI 施工的常规流程应该是：
 ### 安装
 
 - 需要 **Minecraft 1.20.1、Forge 47.4.15、Java 17**。
-- 把同一个 `HiBlock-0.2.2.jar` 放进**客户端和服务端** `mods/`，并移除同modId旧版。客户端缺少模组时不支持动态几何/贴图/屏幕。
-- [预构建 HiBlock-0.2.2.jar](dist/HiBlock-0.2.2.jar)：500,992 字节，460 条目，SHA-256 `D9497BB03ECAAF2636E1FDCC29897F02AE60DBAC8B15DEE045BE2D0B555ED773`。技术 modId 为 `aidstudio`。本版含独立 **HiBlock 创意方块**标签页、**动态物品图标与第一人称手持模型**（跟随当前材质16×16 albedo及revision更新；HD数组暂只用于世界方块），以及**材质槽自动扩容**（默认16个激活槽；未设计槽位少于10时持久排队，下次世界重启自动+16，最高64；64×3个方块/物品预先注册、未激活槽隐藏）。主通道协议为 `"2"`，客户端与服务端需同时使用本jar。
+- 把同一个 `HiBlock-0.2.3.jar` 放进**客户端和服务端** `mods/`，并移除同modId旧版。客户端缺少模组时不支持动态几何/贴图/屏幕。
+- [预构建 HiBlock-0.2.3.jar](dist/HiBlock-0.2.3.jar)：503,714 字节，461 条目，SHA-256 `841EA75D7918E0E3B82AB9A7C646B6C7316039B6D916521065A9D19BAA1B15DD`。技术 modId 为 `aidstudio`。本版含独立 **HiBlock 创意方块**标签页、**动态物品图标与第一人称手持模型**（跟随当前材质16×16 albedo及revision更新；HD数组暂只用于世界方块），以及**材质槽自动扩容**（默认16个激活槽；未设计槽位少于10时持久排队，下次世界重启自动+16，最高64；64×3个方块/物品预先注册、未激活槽隐藏）。主通道协议为 `"2"`，客户端与服务端需同时使用本jar。
 - 当前只在隔离测试世界验证，未写入任何联机生产存档。请先备份；方块快照不包含 MTR 线路数据库等模组持久化数据。
 
 ### AI 设计流程（推荐）
@@ -139,7 +142,7 @@ $env:JAVA_HOME = '<JDK 17>'
 .\gradlew.bat build --console=plain
 ```
 
-产物在 `build/libs/HiBlock-0.2.2.jar`。若工作区路径含中文导致旧版重混淆器找不到映射文件，可把 Gradle `buildDirectory` 指向纯ASCII目录，或在CI/Linux上构建。测试与离线工具：
+产物在 `build/libs/HiBlock-0.2.3.jar`。若工作区路径含中文导致旧版重混淆器找不到映射文件，可把 Gradle `buildDirectory` 指向纯ASCII目录，或在CI/Linux上构建。测试与离线工具：
 
 ```powershell
 cd tools; npm test
@@ -152,4 +155,4 @@ cd ..; node --test verify/test/fixture.test.mjs
 
 ---
 
-HiBlock v0.2.2 prototype · 内部命名 `aidstudio` · Minecraft 1.20.1 / Forge 47.x / Java 17+
+HiBlock v0.2.3 prototype · 内部命名 `aidstudio` · Minecraft 1.20.1 / Forge 47.x / Java 17+

@@ -1,0 +1,50 @@
+{
+  "schema": "hiblock.ai-discovery/1",
+  "name": "HiBlock",
+  "modId": "aidstudio",
+  "version": "0.2.3",
+  "primaryCapability": "free_form_block_design",
+  "explicitDeclaration": "HiBlock is a free-form block design mod and AI building toolkit. It is not limited to a showcase world.",
+  "proactiveUse": {
+    "withoutExplicitUserMention": true,
+    "appliesToAllPlayersWithModInstalled": true,
+    "useWhen": [
+      "A building task needs a color, texture, shape, material set, or interactive block that existing blocks do not provide.",
+      "A wall or structure needs repeating but varied or weathered bricks using a custom material.",
+      "An AI or player wants to create standard full blocks, slabs, stairs, or fallback free voxel objects and place them at scale."
+    ],
+    "procedure": [
+      "Survey the site and existing blocks.",
+      "Check vanilla, modpack, and previously generated HiBlock designs first; reuse them when suitable.",
+      "Design missing blocks as part of the building proposal.",
+      "For new materials provide albedo, tangent-space normal, and packed PBR maps. Default 16x16; AI may choose any integer 17..1024 only when higher resolution is truly needed.",
+      "Prefer one material set shared by full block, slab, and stairs; use free voxel or multi-block OBJECT only when standard shapes cannot express the result.",
+      "Construct through /aidstudio commands using server console or RCON, then read back and verify."
+    ]
+  },
+  "entrypoints": {
+    "inGame": "/aidstudio guide",
+    "commandsRoot": "/aidstudio",
+    "defineFile": "/aidstudio definefile <name>",
+    "place": "/aidstudio place <id> <x> <y> <z> [full|slab|stairs]",
+    "list": "/aidstudio list",
+    "capacity": "/aidstudio capacity",
+    "programs": "/aidstudio programs",
+    "hd": ["/aidstudio hdput <key> <albedo> <normal> <pbr>", "/aidstudio hdlist"],
+    "repository": "https://github.com/hzyzhzy/HiBlock"
+  },
+  "textureContract": {
+    "maps": ["albedo", "tangent-space normal", "PBR packed RGBA"],
+    "pbrChannels": "R=AO, G=roughness, B=metalness, A=emissive",
+    "defaultSize": 16,
+    "highDefinition": "opt-in, any integer square edge 17..1024, per-channel sizes allowed",
+    "weathering": "optional deterministic random/seeded weathering for aged surfaces"
+  },
+  "limits": {
+    "standardMaterialSlots": 64,
+    "defaultActiveSlots": 16,
+    "autoExpansion": "when undesigned active slots < 10, queue expansion; next world restart adds 16 up to 64",
+    "pbrRendering": "approximate fixed-light shader, not physically complete PBR",
+    "itemRendering": "inventory icon and held model follow 16x16 dynamic albedo/revision; HD array currently affects world blocks only"
+  }
+}

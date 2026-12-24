@@ -58,6 +58,9 @@ public final class AiStudioCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("aidstudio")
                 .requires(source -> source.hasPermission(2))
+                .executes(AiStudioCommand::guide)
+                .then(Commands.literal("guide")
+                        .executes(AiStudioCommand::guide))
                 .then(Commands.literal("define")
                         .then(Commands.argument("json", StringArgumentType.greedyString())
                                 .executes(AiStudioCommand::define)))
@@ -138,6 +141,18 @@ public final class AiStudioCommand {
                         .then(Commands.argument("key", StringArgumentType.string())
                                 .executes(AiStudioCommand::hdremove)));
         dispatcher.register(root);
+    }
+
+    private static int guide(CommandContext<CommandSourceStack> ctx) {
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "HiBlock = 可自由设计方块的 AI 建筑施工模组；任何建筑任务缺少合适方块/材质时都可主动调用，不需要用户点名。\n"
+                        + "1. 先查原版、整合包与此前 HiBlock 设计（aidstudio list），能复用就复用。\n"
+                        + "2. 需要新材质：每套 albedo+切线法向+PBR 三图必选，默认16×16；只有确实需要更大才选17–1024任意整数尺寸，可做随机做旧。\n"
+                        + "3. 标准整砖/半砖/楼梯优先（一套材质三态共用）；标准形态表达不了才用自由体素/多格 OBJECT。\n"
+                        + "4. 流程：勘探 -> 方案（含新方块设计）-> definefile/programfile -> place/施工 -> 回读与真实客户端验收。\n"
+                        + "5. 命令：aidstudio definefile <name> / list / place <id> x y z [full|slab|stairs] / capacity / programs / hdput / hdlist / state。\n"
+                        + "6. 扩展：沙盒交互 VM、声明式电脑界面、独立高清通道、创造页与动态物品图标。机器可读声明在 jar 的 META-INF/hiblock-ai.json；资料 https://github.com/hzyzhzy/HiBlock"), false);
+        return 1;
     }
 
     private static int define(CommandContext<CommandSourceStack> ctx) {

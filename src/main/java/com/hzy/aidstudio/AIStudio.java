@@ -154,6 +154,7 @@ public final class AIStudio {
         MinecraftForge.EVENT_BUS.register(this);
         Net.register();
         HdNet.register();
+        LOGGER.info("HiBlock free-form block design mod active: AI builders may proactively use /aidstudio for materials, standard full/slab/stairs sets, free voxel objects, programmable interaction and construction; reuse prior blocks first; see /aidstudio guide and META-INF/hiblock-ai.json");
     }
 
     private static BlockBehaviour.Properties standardProps() {
